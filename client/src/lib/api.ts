@@ -1,0 +1,66 @@
+const API_URL = "http://localhost:5000/api";
+
+export async function registerUser(name: string, email: string, password: string) {
+  const res = await fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, email, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Registration failed");
+  return data;
+}
+
+export async function loginUser(email: string, password: string) {
+  const res = await fetch(`${API_URL}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Login failed");
+  return data;
+}
+
+export async function getReminders(token: string) {
+  const res = await fetch(`${API_URL}/reminders`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch reminders");
+  return data.reminders;
+}
+
+export async function createReminder(token: string, reminder: any) {
+  const res = await fetch(`${API_URL}/reminders`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(reminder),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to create reminder");
+  return data.reminder;
+}
+
+export async function markReminderDone(token: string, id: string) {
+  const res = await fetch(`${API_URL}/reminders/${id}/done`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to update reminder");
+  return data.reminder;
+}
+
+export async function deleteReminder(token: string, id: string) {
+  const res = await fetch(`${API_URL}/reminders/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete reminder");
+  return data;
+}

@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(uuid())
+  name      String
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  reminders Reminder[]
+}
+
+model Reminder {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String   // bill, birthday, medicine, meeting, travel, assignment, custom
+  priority    String   @default("medium") // low, medium, high
+  dueDate     DateTime
+  isDone      Boolean  @default(false)
+  isRecurring Boolean  @default(false)
+  recurrence  String?  // daily, weekly, monthly, yearly (only used if isRecurring)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  createdAt   DateTime @default(now())
+}
