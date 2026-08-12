@@ -3,6 +3,8 @@ import cors from "cors";
 import dotenv from "dotenv";
 import authRoutes from "./routes/auth";
 import remindersRoutes from "./routes/reminders";
+import transactionsRoutes from "./routes/transactions";
+import budgetsRoutes from "./routes/budgets";
 
 dotenv.config();
 
@@ -18,6 +20,8 @@ app.get("/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/reminders", remindersRoutes);
+app.use("/api/transactions", transactionsRoutes);
+app.use("/api/budgets", budgetsRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);

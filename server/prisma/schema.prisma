@@ -8,12 +8,14 @@ datasource db {
 }
 
 model User {
-  id        String     @id @default(uuid())
-  name      String
-  email     String     @unique
-  password  String
-  createdAt DateTime   @default(now())
-  reminders Reminder[]
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  password     String
+  createdAt    DateTime      @default(now())
+  reminders    Reminder[]
+  transactions Transaction[]
+  budgets      Budget[]
 }
 
 model Reminder {
@@ -29,4 +31,26 @@ model Reminder {
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
+}
+
+model Transaction {
+  id        String   @id @default(uuid())
+  type      String   // "income" or "expense"
+  amount    Float
+  category  String   // food, rent, transport, salary, freelance, etc.
+  note      String?
+  date      DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Budget {
+  id       String @id @default(uuid())
+  category String
+  limit    Float
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+
+  @@unique([userId, category])
 }

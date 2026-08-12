@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import Reminders from "../components/Reminders";
+import Expenses from "../components/Expenses";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ function Dashboard() {
       </div>
 
       <Reminders />
+      <Expenses />
     </div>
   );
 }

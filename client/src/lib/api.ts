@@ -64,3 +64,45 @@ export async function deleteReminder(token: string, id: string) {
   if (!res.ok) throw new Error(data.error || "Failed to delete reminder");
   return data;
 }
+
+export async function getTransactions(token: string) {
+  const res = await fetch(`${API_URL}/transactions`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch transactions");
+  return data.transactions;
+}
+
+export async function createTransaction(token: string, transaction: any) {
+  const res = await fetch(`${API_URL}/transactions`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(transaction),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to create transaction");
+  return data.transaction;
+}
+
+export async function deleteTransaction(token: string, id: string) {
+  const res = await fetch(`${API_URL}/transactions/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete transaction");
+  return data;
+}
+
+export async function getSummary(token: string) {
+  const res = await fetch(`${API_URL}/transactions/summary`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch summary");
+  return data;
+}
