@@ -106,3 +106,36 @@ export async function getSummary(token: string) {
   if (!res.ok) throw new Error(data.error || "Failed to fetch summary");
   return data;
 }
+
+export async function getBudgets(token: string) {
+  const res = await fetch(`${API_URL}/budgets`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch budgets");
+  return data.budgets;
+}
+
+export async function setBudget(token: string, category: string, limit: number) {
+  const res = await fetch(`${API_URL}/budgets`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ category, limit }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to set budget");
+  return data.budget;
+}
+
+export async function deleteBudget(token: string, id: string) {
+  const res = await fetch(`${API_URL}/budgets/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete budget");
+  return data;
+}

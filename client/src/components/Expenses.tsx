@@ -12,6 +12,9 @@ import {
   createTransaction,
   deleteTransaction,
   getSummary,
+  getBudgets,
+  setBudget,
+  deleteBudget,
 } from "../lib/api";
 
 interface Transaction {
@@ -30,6 +33,12 @@ interface Summary {
   categoryBreakdown: { category: string; total: number }[];
 }
 
+interface Budget {
+  id: string;
+  category: string;
+  limit: number;
+}
+
 const COLORS = ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
 
 function Expenses() {
@@ -40,17 +49,22 @@ function Expenses() {
   const [category, setCategory] = useState("food");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [budgets, setBudgets] = useState<Budget[]>([]);
+  const [budgetCategory, setBudgetCategory] = useState("food");
+  const [budgetLimit, setBudgetLimit] = useState("");
 
   const token = localStorage.getItem("token") || "";
 
   const loadData = async () => {
     try {
-      const [txns, sum] = await Promise.all([
+      const [txns, sum, budgetList] = await Promise.all([
         getTransactions(token),
         getSummary(token),
+        getBudgets(token),
       ]);
       setTransactions(txns);
       setSummary(sum);
+      setBudgets(budgetList);
     } catch (err: any) {
       setError(err.message);
     }
@@ -80,6 +94,23 @@ function Expenses() {
 
   const handleDelete = async (id: string) => {
     await deleteTransaction(token, id);
+    loadData();
+  };
+
+  const handleSetBudget = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+    try {
+      await setBudget(token, budgetCategory, parseFloat(budgetLimit));
+      setBudgetLimit("");
+      loadData();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleDeleteBudget = async (id: string) => {
+    await deleteBudget(token, id);
     loadData();
   };
 
@@ -141,6 +172,81 @@ function Expenses() {
           </ResponsiveContainer>
         </div>
       )}
+
+      {/* Budgets */}
+      <div className="mb-6">
+        <h3 className="font-semibold mb-2">Budget Limits</h3>
+        <form onSubmit={handleSetBudget} className="flex gap-2 mb-3">
+          <select
+            value={budgetCategory}
+            onChange={(e) => setBudgetCategory(e.target.value)}
+            className="border rounded px-3 py-2"
+          >
+            <option value="food">Food</option>
+            <option value="rent">Rent</option>
+            <option value="transport">Transport</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="utilities">Utilities</option>
+            <option value="other">Other</option>
+          </select>
+          <input
+            type="number"
+            placeholder="Monthly limit"
+            value={budgetLimit}
+            onChange={(e) => setBudgetLimit(e.target.value)}
+            className="border rounded px-3 py-2 w-36"
+            required
+          />
+          <button
+            type="submit"
+            className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+          >
+            Set Budget
+          </button>
+        </form>
+
+        <div className="space-y-2">
+          {budgets.map((b) => {
+            const spent =
+              summary?.categoryBreakdown.find((c) => c.category === b.category)
+                ?.total || 0;
+            const percent = Math.min((spent / b.limit) * 100, 100);
+            const isOver = spent > b.limit;
+
+            return (
+              <div key={b.id} className="border rounded px-4 py-2">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-sm font-medium">{b.category}</span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-sm ${
+                        isOver ? "text-red-600 font-semibold" : "text-gray-500"
+                      }`}
+                    >
+                      ₹{spent.toFixed(2)} / ₹{b.limit.toFixed(2)}
+                      {isOver && " ⚠ Over budget"}
+                    </span>
+                    <button
+                      onClick={() => handleDeleteBudget(b.id)}
+                      className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className={`h-2 rounded-full ${
+                      isOver ? "bg-red-500" : "bg-green-500"
+                    }`}
+                    style={{ width: `${percent}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Add form */}
       <form onSubmit={handleAdd} className="flex flex-wrap gap-2 mb-6">
