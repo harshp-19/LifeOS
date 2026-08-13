@@ -16,6 +16,7 @@ model User {
   reminders    Reminder[]
   transactions Transaction[]
   budgets      Budget[]
+  groceryItems GroceryItem[]
 }
 
 model Reminder {
@@ -53,4 +54,15 @@ model Budget {
   user     User   @relation(fields: [userId], references: [id])
 
   @@unique([userId, category])
+}
+
+model GroceryItem {
+  id            String   @id @default(uuid())
+  name          String
+  quantity      String   // e.g. "2 kg", "1 dozen", "3 packs"
+  estimatedCost Float    @default(0)
+  isPurchased   Boolean  @default(false)
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  createdAt     DateTime @default(now())
 }

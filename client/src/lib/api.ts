@@ -139,3 +139,46 @@ export async function deleteBudget(token: string, id: string) {
   if (!res.ok) throw new Error(data.error || "Failed to delete budget");
   return data;
 }
+
+export async function getGroceries(token: string) {
+  const res = await fetch(`${API_URL}/groceries`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch groceries");
+  return data.items;
+}
+
+export async function createGroceryItem(token: string, item: any) {
+  const res = await fetch(`${API_URL}/groceries`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(item),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to create item");
+  return data.item;
+}
+
+export async function toggleGroceryItem(token: string, id: string) {
+  const res = await fetch(`${API_URL}/groceries/${id}/toggle`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to update item");
+  return data.item;
+}
+
+export async function deleteGroceryItem(token: string, id: string) {
+  const res = await fetch(`${API_URL}/groceries/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete item");
+  return data;
+}

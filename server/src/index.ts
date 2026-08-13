@@ -5,6 +5,7 @@ import authRoutes from "./routes/auth";
 import remindersRoutes from "./routes/reminders";
 import transactionsRoutes from "./routes/transactions";
 import budgetsRoutes from "./routes/budgets";
+import groceriesRoutes from "./routes/groceries";
 
 dotenv.config();
 
@@ -22,6 +23,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/reminders", remindersRoutes);
 app.use("/api/transactions", transactionsRoutes);
 app.use("/api/budgets", budgetsRoutes);
+app.use("/api/groceries", groceriesRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
