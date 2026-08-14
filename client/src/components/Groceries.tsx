@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Spinner from "./Spinner";
 import {
   getGroceries,
   createGroceryItem,
@@ -20,6 +21,7 @@ function Groceries() {
   const [quantity, setQuantity] = useState("");
   const [estimatedCost, setEstimatedCost] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const token = localStorage.getItem("token") || "";
 
@@ -29,6 +31,8 @@ function Groceries() {
       setItems(data);
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -66,6 +70,15 @@ function Groceries() {
 
   const totalEstimated = items.reduce((sum, i) => sum + i.estimatedCost, 0);
   const purchasedCount = items.filter((i) => i.isPurchased).length;
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
+        <h2 className="text-xl font-bold mb-4">Grocery Planner</h2>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-md p-6 mt-6">

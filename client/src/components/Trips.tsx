@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Spinner from "./Spinner";
 import {
   getTrips,
   createTrip,
@@ -32,6 +33,7 @@ function Trips() {
   const [budget, setBudget] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const [newItemText, setNewItemText] = useState<Record<string, string>>({});
 
   const token = localStorage.getItem("token") || "";
@@ -42,6 +44,8 @@ function Trips() {
       setTrips(data);
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -87,6 +91,15 @@ function Trips() {
     await deletePackingItem(token, itemId);
     loadTrips();
   };
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
+        <h2 className="text-xl font-bold mb-4">Travel Planner</h2>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-md p-6 mt-6">

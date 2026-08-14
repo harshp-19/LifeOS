@@ -7,6 +7,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import Spinner from "./Spinner";
 import {
   getTransactions,
   createTransaction,
@@ -49,6 +50,7 @@ function Expenses() {
   const [category, setCategory] = useState("food");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [budgetCategory, setBudgetCategory] = useState("food");
   const [budgetLimit, setBudgetLimit] = useState("");
@@ -67,6 +69,8 @@ function Expenses() {
       setBudgets(budgetList);
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -113,6 +117,15 @@ function Expenses() {
     await deleteBudget(token, id);
     loadData();
   };
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
+        <h2 className="text-xl font-bold mb-4">Expense Tracker</h2>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-md p-6 mt-6">

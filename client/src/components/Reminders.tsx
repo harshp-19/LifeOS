@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Spinner from "./Spinner";
 import {
   getReminders,
   createReminder,
@@ -20,6 +21,7 @@ interface Reminder {
 function Reminders() {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [title, setTitle] = useState("");
+  const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("custom");
   const [priority, setPriority] = useState("medium");
   const [dueDate, setDueDate] = useState("");
@@ -35,6 +37,8 @@ function Reminders() {
       setReminders(data);
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -151,49 +155,54 @@ function Reminders() {
         </button>
       </form>
 
-      <div className="space-y-2">
-        {reminders.length === 0 && (
-          <p className="text-gray-400 text-sm">No reminders yet.</p>
-        )}
-        {reminders.map((r) => (
-          <div
-            key={r.id}
-            className={`flex justify-between items-center border rounded px-4 py-2 ${
-              r.isDone ? "bg-gray-50 opacity-60" : ""
-            }`}
-          >
-            <div>
-              <p className={`font-medium ${r.isDone ? "line-through" : ""}`}>
-                {r.title}
-              </p>
-              <p className="text-xs text-gray-500">
-                {r.category} ·{" "}
-                <span className={priorityColor[r.priority]}>
-                  {r.priority}
-                </span>{" "}
-                · due {new Date(r.dueDate).toLocaleDateString()}
-                {r.isRecurring && ` · repeats ${r.recurrence}`}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {!r.isDone && (
+      {/* List */}
+      {loading ? (
+        <Spinner />
+      ) : (
+        <div className="space-y-2">
+          {reminders.length === 0 && (
+            <p className="text-gray-400 text-sm">No reminders yet.</p>
+          )}
+          {reminders.map((r) => (
+            <div
+              key={r.id}
+              className={`flex justify-between items-center border rounded px-4 py-2 ${
+                r.isDone ? "bg-gray-50 opacity-60" : ""
+              }`}
+            >
+              <div>
+                <p className={`font-medium ${r.isDone ? "line-through" : ""}`}>
+                  {r.title}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {r.category} ·{" "}
+                  <span className={priorityColor[r.priority]}>
+                    {r.priority}
+                  </span>{" "}
+                  · due {new Date(r.dueDate).toLocaleDateString()}
+                  {r.isRecurring && ` · repeats ${r.recurrence}`}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                {!r.isDone && (
+                  <button
+                    onClick={() => handleDone(r.id)}
+                    className="text-sm bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200"
+                  >
+                    Done
+                  </button>
+                )}
                 <button
-                  onClick={() => handleDone(r.id)}
-                  className="text-sm bg-green-100 text-green-700 px-3 py-1 rounded hover:bg-green-200"
+                  onClick={() => handleDelete(r.id)}
+                  className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200"
                 >
-                  Done
+                  Delete
                 </button>
-              )}
-              <button
-                onClick={() => handleDelete(r.id)}
-                className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200"
-              >
-                Delete
-              </button>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

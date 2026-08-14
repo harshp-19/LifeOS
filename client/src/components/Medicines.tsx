@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Spinner from "./Spinner";
 import {
   getMedicines,
   createMedicine,
@@ -23,6 +24,7 @@ function Medicines() {
   const [time, setTime] = useState("");
   const [days, setDays] = useState("1");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const token = localStorage.getItem("token") || "";
 
@@ -32,6 +34,8 @@ function Medicines() {
       setMedicines(data);
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -65,6 +69,15 @@ function Medicines() {
   };
 
   const missedCount = medicines.filter((m) => !m.takenToday).length;
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
+        <h2 className="text-xl font-bold mb-4">Medicine Tracker</h2>
+        <Spinner />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white rounded-xl shadow-md p-6 mt-6">
