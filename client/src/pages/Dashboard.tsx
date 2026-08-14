@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import Assistant from "../components/Assistant";
 import Reminders from "../components/Reminders";
 import Expenses from "../components/Expenses";
 import Groceries from "../components/Groceries";
@@ -27,6 +28,7 @@ function Dashboard() {
         </button>
       </div>
 
+      <Assistant />
       <Reminders />
       <Expenses />
       <Groceries />

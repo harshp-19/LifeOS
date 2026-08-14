@@ -292,3 +292,17 @@ export async function deletePackingItem(token: string, itemId: string) {
   if (!res.ok) throw new Error(data.error || "Failed to delete item");
   return data;
 }
+
+export async function askAssistant(token: string, message: string) {
+  const res = await fetch(`${API_URL}/assistant/chat`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ message }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to get response");
+  return data.reply;
+}

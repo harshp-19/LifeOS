@@ -8,6 +8,7 @@ import budgetsRoutes from "./routes/budgets";
 import groceriesRoutes from "./routes/groceries";
 import medicinesRoutes from "./routes/medicines";
 import tripsRoutes from "./routes/trips";
+import assistantRoutes from "./routes/assistant";
 
 dotenv.config();
 
@@ -28,6 +29,7 @@ app.use("/api/budgets", budgetsRoutes);
 app.use("/api/groceries", groceriesRoutes);
 app.use("/api/medicines", medicinesRoutes);
 app.use("/api/trips", tripsRoutes);
+app.use("/api/assistant", assistantRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
