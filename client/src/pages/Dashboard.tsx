@@ -2,6 +2,8 @@ import { useNavigate } from "react-router-dom";
 import Reminders from "../components/Reminders";
 import Expenses from "../components/Expenses";
 import Groceries from "../components/Groceries";
+import Medicines from "../components/Medicines";
+import Trips from "../components/Trips";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -28,6 +30,8 @@ function Dashboard() {
       <Reminders />
       <Expenses />
       <Groceries />
+      <Medicines />
+      <Trips />
     </div>
   );
 }

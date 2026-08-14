@@ -182,3 +182,113 @@ export async function deleteGroceryItem(token: string, id: string) {
   if (!res.ok) throw new Error(data.error || "Failed to delete item");
   return data;
 }
+
+export async function getMedicines(token: string) {
+  const res = await fetch(`${API_URL}/medicines`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch medicines");
+  return data.medicines;
+}
+
+export async function createMedicine(token: string, medicine: any) {
+  const res = await fetch(`${API_URL}/medicines`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(medicine),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to create medicine");
+  return data.medicine;
+}
+
+export async function toggleMedicine(token: string, id: string) {
+  const res = await fetch(`${API_URL}/medicines/${id}/toggle`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to update medicine");
+  return data.medicine;
+}
+
+export async function deleteMedicine(token: string, id: string) {
+  const res = await fetch(`${API_URL}/medicines/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete medicine");
+  return data;
+}
+
+export async function getTrips(token: string) {
+  const res = await fetch(`${API_URL}/trips`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch trips");
+  return data.trips;
+}
+
+export async function createTrip(token: string, trip: any) {
+  const res = await fetch(`${API_URL}/trips`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(trip),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to create trip");
+  return data.trip;
+}
+
+export async function deleteTrip(token: string, id: string) {
+  const res = await fetch(`${API_URL}/trips/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete trip");
+  return data;
+}
+
+export async function addPackingItem(token: string, tripId: string, name: string) {
+  const res = await fetch(`${API_URL}/trips/${tripId}/packing`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ name }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to add item");
+  return data.item;
+}
+
+export async function togglePackingItem(token: string, itemId: string) {
+  const res = await fetch(`${API_URL}/trips/packing/${itemId}/toggle`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to update item");
+  return data.item;
+}
+
+export async function deletePackingItem(token: string, itemId: string) {
+  const res = await fetch(`${API_URL}/trips/packing/${itemId}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to delete item");
+  return data;
+}

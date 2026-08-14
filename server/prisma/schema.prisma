@@ -17,6 +17,8 @@ model User {
   transactions Transaction[]
   budgets      Budget[]
   groceryItems GroceryItem[]
+  medicines    Medicine[]
+  trips        Trip[]
 }
 
 model Reminder {
@@ -65,4 +67,38 @@ model GroceryItem {
   userId        String
   user          User     @relation(fields: [userId], references: [id])
   createdAt     DateTime @default(now())
+}
+
+model Medicine {
+  id         String   @id @default(uuid())
+  name       String
+  dosage     String   // e.g. "500mg", "1 tablet"
+  time       String   // e.g. "08:00", "Morning", "After lunch"
+  days       Int      @default(1) // how many days course lasts
+  startDate  DateTime @default(now())
+  takenToday Boolean  @default(false)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  createdAt  DateTime @default(now())
+}
+
+model Trip {
+  id           String        @id @default(uuid())
+  destination  String
+  startDate    DateTime
+  endDate      DateTime
+  budget       Float         @default(0)
+  notes        String?       // for tickets/hotel info/documents as free text for now
+  userId       String
+  user         User          @relation(fields: [userId], references: [id])
+  packingItems PackingItem[]
+  createdAt    DateTime      @default(now())
+}
+
+model PackingItem {
+  id       String  @id @default(uuid())
+  name     String
+  isPacked Boolean @default(false)
+  tripId   String
+  trip     Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
 }
