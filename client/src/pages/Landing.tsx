@@ -13,7 +13,7 @@ function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
       {/* Nav */}
-      <nav className="flex justify-between items-center px-6 py-4 max-w-6xl mx-auto">
+      <nav className="flex justify-between items-center px-4 sm:px-6 py-4 max-w-6xl mx-auto">
         <span className="text-xl font-bold text-blue-600">LifeOS</span>
         <div className="flex gap-3">
           <Link
