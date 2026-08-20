@@ -89,7 +89,7 @@ function Reminders() {
 
       {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
 
-      <form onSubmit={handleAdd} className="flex flex-wrap gap-2 mb-6">
+      <form onSubmit={handleAdd} className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mb-6">
         <input
           type="text"
           placeholder="Title"

@@ -262,7 +262,7 @@ function Expenses() {
       </div>
 
       {/* Add form */}
-      <form onSubmit={handleAdd} className="flex flex-wrap gap-2 mb-6">
+      <form onSubmit={handleAdd} className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mb-6">
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}

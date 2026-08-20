@@ -108,7 +108,7 @@ function Trips() {
       {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
 
       {/* Add trip form */}
-      <form onSubmit={handleAddTrip} className="flex flex-wrap gap-2 mb-6">
+      <form onSubmit={handleAddTrip} className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mb-6">
         <input
           type="text"
           placeholder="Destination"
