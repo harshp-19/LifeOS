@@ -72,8 +72,6 @@ router.post("/login", async (req, res) => {
   }
 });
 
-import { requireAuth, AuthRequest } from "../middleware/auth";
-
 router.get("/me", requireAuth, async (req: AuthRequest, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.userId },

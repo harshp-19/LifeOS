@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+@theme {
+  --color-primary: #1F6F5C;
+  --color-primary-dark: #164F41;
+  --color-primary-light: #EBF4F2;
+  --color-accent: #F4A340;
+  --color-accent-dark: #E09230;
+  --color-accent-light: #FEF7ED;
+  --color-mint-bg: #F5F7F6;
+  --color-ink: #14231F;
+  --color-muted: #6B7A76;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Inter", sans-serif;
+}
+
 :root {
   --color-ink: #14231F;
   --color-primary: #1F6F5C;

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000/api";
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
 
 export async function registerUser(name: string, email: string, password: string) {
   const res = await fetch(`${API_URL}/auth/register`, {
@@ -290,6 +290,25 @@ export async function deletePackingItem(token: string, itemId: string) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Failed to delete item");
+  return data;
+}
+
+export async function getChatHistory(token: string) {
+  const res = await fetch(`${API_URL}/assistant`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to fetch chat history");
+  return data.messages;
+}
+
+export async function clearChatHistory(token: string) {
+  const res = await fetch(`${API_URL}/assistant`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to clear chat history");
   return data;
 }
 

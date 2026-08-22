@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Spinner from "./Spinner";
+import { GroceryIcon } from "./Icons";
 import {
   getGroceries,
   createGroceryItem,
@@ -40,6 +41,12 @@ function Groceries() {
     loadItems();
   }, []);
 
+  useEffect(() => {
+    const handler = () => loadItems();
+    window.addEventListener("lifeos:data-updated", handler);
+    return () => window.removeEventListener("lifeos:data-updated", handler);
+  }, []);
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -73,25 +80,31 @@ function Groceries() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-        <h2 className="text-xl font-bold mb-4">Grocery Planner</h2>
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6 mt-6">
+        <h2 className="text-xl font-bold font-display text-[#14231F] mb-4">Grocery Planner</h2>
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-      <h2 className="text-xl font-bold mb-4">Grocery Planner</h2>
+    <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6 mt-6">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
+          <GroceryIcon className="w-4 h-4" />
+        </div>
+        <h2 className="text-xl font-bold font-display text-[#14231F]">Grocery Planner</h2>
+      </div>
 
-      {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+      {error && <p className="text-red-500 text-sm mb-3 bg-red-50 p-3 rounded-xl border border-red-100">{error}</p>}
 
       {items.length > 0 && (
-        <div className="flex gap-4 mb-4 text-sm text-gray-600">
-          <span>
+        <div className="flex flex-wrap gap-4 mb-4 text-xs font-semibold text-[#6B7A76] bg-[#F5F7F6] px-4 py-2.5 rounded-xl border border-gray-200/60">
+          <span className="text-[#1F6F5C]">
             {purchasedCount} / {items.length} purchased
           </span>
-          <span>Estimated total: ₹{totalEstimated.toFixed(2)}</span>
+          <span>·</span>
+          <span className="text-[#D98C2B]">Estimated total: ₹{totalEstimated.toFixed(2)}</span>
         </div>
       )}
 
@@ -101,7 +114,7 @@ function Groceries() {
           placeholder="Item name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent flex-1 min-w-[150px]"
           required
         />
         <input
@@ -109,7 +122,7 @@ function Groceries() {
           placeholder="Quantity (e.g. 2 kg)"
           value={quantity}
           onChange={(e) => setQuantity(e.target.value)}
-          className="border rounded px-3 py-2 w-40"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-40"
           required
         />
         <input
@@ -117,25 +130,25 @@ function Groceries() {
           placeholder="Est. cost"
           value={estimatedCost}
           onChange={(e) => setEstimatedCost(e.target.value)}
-          className="border rounded px-3 py-2 w-28"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-28"
         />
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-[#1F6F5C] hover:bg-[#164F41] text-white font-semibold px-5 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer"
         >
           Add
         </button>
       </form>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {items.length === 0 && (
-          <p className="text-gray-400 text-sm">No items yet.</p>
+          <p className="text-[#6B7A76] text-sm py-4 text-center border border-dashed rounded-xl">No items yet.</p>
         )}
         {items.map((item) => (
           <div
             key={item.id}
-            className={`flex justify-between items-center border rounded px-4 py-2 ${
-              item.isPurchased ? "bg-gray-50 opacity-60" : ""
+            className={`flex justify-between items-center border rounded-xl px-4 py-3 transition-all ${
+              item.isPurchased ? "bg-gray-50/80 border-gray-200 opacity-60" : "bg-white border-gray-200/80 hover:border-[#1F6F5C]/30 shadow-2xs"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -143,17 +156,17 @@ function Groceries() {
                 type="checkbox"
                 checked={item.isPurchased}
                 onChange={() => handleToggle(item.id)}
-                className="w-4 h-4"
+                className="w-4 h-4 rounded text-[#1F6F5C] focus:ring-[#1F6F5C] accent-[#1F6F5C]"
               />
               <div>
                 <p
-                  className={`font-medium ${
-                    item.isPurchased ? "line-through" : ""
+                  className={`font-semibold text-sm text-[#14231F] ${
+                    item.isPurchased ? "line-through text-[#6B7A76]" : ""
                   }`}
                 >
                   {item.name}
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#6B7A76] mt-0.5">
                   {item.quantity}
                   {item.estimatedCost > 0 && ` · ₹${item.estimatedCost.toFixed(2)}`}
                 </p>
@@ -161,7 +174,7 @@ function Groceries() {
             </div>
             <button
               onClick={() => handleDelete(item.id)}
-              className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200"
+              className="text-xs bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer"
             >
               Delete
             </button>

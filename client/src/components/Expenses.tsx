@@ -4,10 +4,10 @@ import {
   Pie,
   Cell,
   Tooltip,
-  Legend,
   ResponsiveContainer,
 } from "recharts";
 import Spinner from "./Spinner";
+import { ExpenseIcon } from "./Icons";
 import {
   getTransactions,
   createTransaction,
@@ -40,7 +40,23 @@ interface Budget {
   limit: number;
 }
 
-const COLORS = ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4"];
+const CATEGORY_COLORS: Record<string, string> = {
+  food: "#10B981",          // Emerald Green
+  rent: "#8B5CF6",          // Indigo Purple
+  transport: "#06B6D4",     // Vibrant Cyan
+  entertainment: "#F97316", // Coral Orange
+  utilities: "#EC4899",     // Warm Pink
+  salary: "#1F6F5C",        // Deep Teal
+  freelance: "#3B82F6",     // Electric Blue
+  other: "#F59E0B",         // Gold Amber
+};
+
+const PALETTE = ["#10B981", "#8B5CF6", "#06B6D4", "#F97316", "#EC4899", "#1F6F5C", "#3B82F6", "#F59E0B"];
+
+const getCategoryColor = (cat: string, index: number = 0) => {
+  const key = (cat || "").toLowerCase().trim();
+  return CATEGORY_COLORS[key] || PALETTE[index % PALETTE.length];
+};
 
 function Expenses() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -76,6 +92,12 @@ function Expenses() {
 
   useEffect(() => {
     loadData();
+  }, []);
+
+  useEffect(() => {
+    const handler = () => loadData();
+    window.addEventListener("lifeos:data-updated", handler);
+    return () => window.removeEventListener("lifeos:data-updated", handler);
   }, []);
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -120,39 +142,44 @@ function Expenses() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-        <h2 className="text-xl font-bold mb-4">Expense Tracker</h2>
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6 mt-6">
+        <h2 className="text-xl font-bold font-display text-[#14231F] mb-4">Expense Tracker</h2>
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-      <h2 className="text-xl font-bold mb-4">Expense Tracker</h2>
+    <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6 mt-6">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className="w-8 h-8 rounded-xl bg-[#FEF7ED] text-[#D98C2B] flex items-center justify-center shadow-2xs">
+          <ExpenseIcon className="w-4 h-4" />
+        </div>
+        <h2 className="text-xl font-bold font-display text-[#14231F]">Expense Tracker</h2>
+      </div>
 
-      {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+      {error && <p className="text-red-500 text-sm mb-3 bg-red-50 p-3 rounded-xl border border-red-100">{error}</p>}
 
       {/* Summary cards */}
       {summary && (
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          <div className="bg-green-50 rounded p-4 text-center">
-            <p className="text-sm text-gray-500">Income</p>
-            <p className="text-xl font-bold text-green-600">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div className="bg-[#EBF4F2] border border-[#1F6F5C]/20 rounded-xl p-4 text-center">
+            <p className="text-xs font-semibold text-[#1F6F5C] uppercase tracking-wider">Income</p>
+            <p className="text-2xl font-bold font-display text-[#1F6F5C] mt-1">
               ₹{summary.totalIncome.toFixed(2)}
             </p>
           </div>
-          <div className="bg-red-50 rounded p-4 text-center">
-            <p className="text-sm text-gray-500">Expenses</p>
-            <p className="text-xl font-bold text-red-600">
+          <div className="bg-rose-50 border border-rose-100 rounded-xl p-4 text-center">
+            <p className="text-xs font-semibold text-rose-700 uppercase tracking-wider">Expenses</p>
+            <p className="text-2xl font-bold font-display text-rose-700 mt-1">
               ₹{summary.totalExpense.toFixed(2)}
             </p>
           </div>
-          <div className="bg-blue-50 rounded p-4 text-center">
-            <p className="text-sm text-gray-500">Savings</p>
+          <div className="bg-[#FEF7ED] border border-[#F4A340]/30 rounded-xl p-4 text-center">
+            <p className="text-xs font-semibold text-[#D98C2B] uppercase tracking-wider">Savings</p>
             <p
-              className={`text-xl font-bold ${
-                summary.savings >= 0 ? "text-blue-600" : "text-red-600"
+              className={`text-2xl font-bold font-display mt-1 ${
+                summary.savings >= 0 ? "text-[#1F6F5C]" : "text-rose-700"
               }`}
             >
               ₹{summary.savings.toFixed(2)}
@@ -161,39 +188,69 @@ function Expenses() {
         </div>
       )}
 
-      {/* Pie chart */}
+      {/* Pie chart & Breakdown Table */}
       {summary && summary.categoryBreakdown.length > 0 && (
-        <div className="mb-6" style={{ width: "100%", height: 250 }}>
-          <ResponsiveContainer>
-            <PieChart>
-              <Pie
-                data={summary.categoryBreakdown}
-                dataKey="total"
-                nameKey="category"
-                cx="50%"
-                cy="50%"
-                outerRadius={80}
-                label={(entry: any) => `${entry.category}: ₹${entry.total}`}
-              >
-                {summary.categoryBreakdown.map((_, index) => (
-                  <Cell key={index} fill={COLORS[index % COLORS.length]} />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend />
-            </PieChart>
-          </ResponsiveContainer>
+        <div className="mb-6 bg-[#F5F7F6]/60 p-5 rounded-2xl border border-gray-200/80">
+          <h3 className="font-bold font-display text-sm text-[#14231F] mb-4">Category Distribution</h3>
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div style={{ width: "100%", maxWidth: 280, height: 220 }}>
+              <ResponsiveContainer>
+                <PieChart>
+                  <Pie
+                    data={summary.categoryBreakdown}
+                    dataKey="total"
+                    nameKey="category"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={45}
+                    outerRadius={75}
+                    paddingAngle={3}
+                  >
+                    {summary.categoryBreakdown.map((entry, index) => (
+                      <Cell key={index} fill={getCategoryColor(entry.category, index)} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    formatter={(value: any) => [`₹${Number(value).toFixed(2)}`, "Total"]}
+                    contentStyle={{ borderRadius: "12px", border: "1px solid #E5E7EB", boxShadow: "0 2px 4px rgba(0,0,0,0.05)" }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Perfectly Aligned Breakdown Table */}
+            <div className="w-full flex-1">
+              <div className="divide-y divide-gray-100 border border-gray-200/80 rounded-xl bg-white overflow-hidden shadow-2xs">
+                {summary.categoryBreakdown.map((item, idx) => {
+                  const catColor = getCategoryColor(item.category, idx);
+                  const pct = summary.totalExpense > 0 ? ((item.total / summary.totalExpense) * 100).toFixed(1) : "0";
+                  return (
+                    <div key={item.category} className="flex justify-between items-center px-4 py-2.5 text-xs">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: catColor }} />
+                        <span className="font-semibold text-[#14231F] capitalize">{item.category}</span>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <span className="text-[#6B7A76] font-medium">{pct}%</span>
+                        <span className="font-bold text-[#14231F] min-w-[70px] text-right">₹{item.total.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Budgets */}
-      <div className="mb-6">
-        <h3 className="font-semibold mb-2">Budget Limits</h3>
-        <form onSubmit={handleSetBudget} className="flex gap-2 mb-3">
+      <div className="mb-6 border-t border-gray-100 pt-6">
+        <h3 className="font-bold font-display text-[#14231F] mb-3">Budget Limits</h3>
+        <form onSubmit={handleSetBudget} className="flex flex-wrap gap-2 mb-4">
           <select
             value={budgetCategory}
             onChange={(e) => setBudgetCategory(e.target.value)}
-            className="border rounded px-3 py-2"
+            className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent"
           >
             <option value="food">Food</option>
             <option value="rent">Rent</option>
@@ -207,33 +264,37 @@ function Expenses() {
             placeholder="Monthly limit"
             value={budgetLimit}
             onChange={(e) => setBudgetLimit(e.target.value)}
-            className="border rounded px-3 py-2 w-36"
+            className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-36"
             required
           />
           <button
             type="submit"
-            className="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
+            className="bg-[#F4A340] hover:bg-[#E09230] text-[#14231F] font-bold px-4 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer"
           >
             Set Budget
           </button>
         </form>
 
-        <div className="space-y-2">
-          {budgets.map((b) => {
+        <div className="space-y-2.5">
+          {budgets.map((b, idx) => {
             const spent =
               summary?.categoryBreakdown.find((c) => c.category === b.category)
                 ?.total || 0;
             const percent = Math.min((spent / b.limit) * 100, 100);
             const isOver = spent > b.limit;
+            const catColor = getCategoryColor(b.category, idx);
 
             return (
-              <div key={b.id} className="border rounded px-4 py-2">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm font-medium">{b.category}</span>
+              <div key={b.id} className="border border-gray-200/80 rounded-xl px-4 py-3 bg-white">
+                <div className="flex justify-between items-center mb-1.5">
                   <div className="flex items-center gap-2">
+                    <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: catColor }} />
+                    <span className="text-sm font-semibold capitalize text-[#14231F]">{b.category}</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
                     <span
-                      className={`text-sm ${
-                        isOver ? "text-red-600 font-semibold" : "text-gray-500"
+                      className={`text-xs font-semibold ${
+                        isOver ? "text-rose-600" : "text-[#6B7A76]"
                       }`}
                     >
                       ₹{spent.toFixed(2)} / ₹{b.limit.toFixed(2)}
@@ -241,18 +302,19 @@ function Expenses() {
                     </span>
                     <button
                       onClick={() => handleDeleteBudget(b.id)}
-                      className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded hover:bg-red-200"
+                      className="text-xs bg-rose-50 text-rose-700 px-2.5 py-1 rounded-lg font-semibold hover:bg-rose-100 transition-all cursor-pointer"
                     >
                       Remove
                     </button>
                   </div>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-gray-100 rounded-full h-2">
                   <div
-                    className={`h-2 rounded-full ${
-                      isOver ? "bg-red-500" : "bg-green-500"
-                    }`}
-                    style={{ width: `${percent}%` }}
+                    className="h-2 rounded-full transition-all"
+                    style={{
+                      width: `${percent}%`,
+                      backgroundColor: isOver ? "#E11D48" : catColor,
+                    }}
                   />
                 </div>
               </div>
@@ -262,87 +324,96 @@ function Expenses() {
       </div>
 
       {/* Add form */}
-      <form onSubmit={handleAdd} className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mb-6">
-        <select
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-          className="border rounded px-3 py-2"
-        >
-          <option value="expense">Expense</option>
-          <option value="income">Income</option>
-        </select>
-        <input
-          type="number"
-          placeholder="Amount"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="border rounded px-3 py-2 w-28"
-          required
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="border rounded px-3 py-2"
-        >
-          <option value="food">Food</option>
-          <option value="rent">Rent</option>
-          <option value="transport">Transport</option>
-          <option value="entertainment">Entertainment</option>
-          <option value="utilities">Utilities</option>
-          <option value="salary">Salary</option>
-          <option value="freelance">Freelance</option>
-          <option value="other">Other</option>
-        </select>
-        <input
-          type="text"
-          placeholder="Note (optional)"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
-        />
-        <button
-          type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-        >
-          Add
-        </button>
-      </form>
+      <div className="border-t border-gray-100 pt-6">
+        <h3 className="font-bold font-display text-[#14231F] mb-3">Add Transaction</h3>
+        <form onSubmit={handleAdd} className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mb-6">
+          <select
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent"
+          >
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+          <input
+            type="number"
+            placeholder="Amount"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-28"
+            required
+          />
+          <select
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent"
+          >
+            <option value="food">Food</option>
+            <option value="rent">Rent</option>
+            <option value="transport">Transport</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="utilities">Utilities</option>
+            <option value="salary">Salary</option>
+            <option value="freelance">Freelance</option>
+            <option value="other">Other</option>
+          </select>
+          <input
+            type="text"
+            placeholder="Note (optional)"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent flex-1 min-w-[150px]"
+          />
+          <button
+            type="submit"
+            className="bg-[#1F6F5C] hover:bg-[#164F41] text-white font-semibold px-5 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer"
+          >
+            Add
+          </button>
+        </form>
+      </div>
 
       {/* Transaction list */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {transactions.length === 0 && (
-          <p className="text-gray-400 text-sm">No transactions yet.</p>
+          <p className="text-[#6B7A76] text-sm py-4 text-center border border-dashed rounded-xl">No transactions yet.</p>
         )}
-        {transactions.map((t) => (
-          <div
-            key={t.id}
-            className="flex justify-between items-center border rounded px-4 py-2"
-          >
-            <div>
-              <p className="font-medium">
-                {t.category} {t.note && `· ${t.note}`}
-              </p>
-              <p className="text-xs text-gray-500">
-                {new Date(t.date).toLocaleDateString()}
-              </p>
+        {transactions.map((t, idx) => {
+          const catColor = getCategoryColor(t.category, idx);
+          return (
+            <div
+              key={t.id}
+              className="flex justify-between items-center border border-gray-200/80 rounded-xl px-4 py-3 bg-white hover:border-[#1F6F5C]/30 transition-all shadow-2xs"
+            >
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full inline-block" style={{ backgroundColor: catColor }} />
+                  <p className="font-semibold text-sm text-[#14231F] capitalize">
+                    {t.category} {t.note && <span className="font-normal text-[#6B7A76]">· {t.note}</span>}
+                  </p>
+                </div>
+                <p className="text-xs text-[#6B7A76] mt-0.5 ml-4">
+                  {new Date(t.date).toLocaleDateString()}
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <span
+                  className={`font-bold text-sm ${
+                    t.type === "income" ? "text-[#1F6F5C]" : "text-rose-600"
+                  }`}
+                >
+                  {t.type === "income" ? "+" : "-"}₹{t.amount.toFixed(2)}
+                </span>
+                <button
+                  onClick={() => handleDelete(t.id)}
+                  className="text-xs bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              <span
-                className={`font-semibold ${
-                  t.type === "income" ? "text-green-600" : "text-red-600"
-                }`}
-              >
-                {t.type === "income" ? "+" : "-"}₹{t.amount.toFixed(2)}
-              </span>
-              <button
-                onClick={() => handleDelete(t.id)}
-                className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

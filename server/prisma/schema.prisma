@@ -19,6 +19,7 @@ model User {
   groceryItems GroceryItem[]
   medicines    Medicine[]
   trips        Trip[]
+  chatMessages ChatMessage[]
 }
 
 model Reminder {
@@ -101,4 +102,13 @@ model PackingItem {
   isPacked Boolean @default(false)
   tripId   String
   trip     Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  role      String   // "user" or "assistant"
+  content   String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
 }

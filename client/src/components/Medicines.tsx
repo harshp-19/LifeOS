@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Spinner from "./Spinner";
+import { MedicineIcon } from "./Icons";
 import {
   getMedicines,
   createMedicine,
@@ -43,6 +44,12 @@ function Medicines() {
     loadMedicines();
   }, []);
 
+  useEffect(() => {
+    const handler = () => loadMedicines();
+    window.addEventListener("lifeos:data-updated", handler);
+    return () => window.removeEventListener("lifeos:data-updated", handler);
+  }, []);
+
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -72,25 +79,36 @@ function Medicines() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-        <h2 className="text-xl font-bold mb-4">Medicine Tracker</h2>
+      <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6 mt-6">
+        <h2 className="text-xl font-bold font-display text-[#14231F] mb-4">Medicine Tracker</h2>
         <Spinner />
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-md p-6 mt-6">
-      <h2 className="text-xl font-bold mb-4">Medicine Tracker</h2>
+    <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6 mt-6">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shadow-2xs">
+          <MedicineIcon className="w-4 h-4" />
+        </div>
+        <h2 className="text-xl font-bold font-display text-[#14231F]">Medicine Tracker</h2>
+      </div>
 
-      {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+      {error && <p className="text-red-500 text-sm mb-3 bg-red-50 p-3 rounded-xl border border-red-100">{error}</p>}
 
       {medicines.length > 0 && (
-        <p className="text-sm text-gray-600 mb-4">
-          {missedCount === 0
-            ? "All medicines taken today ✓"
-            : `${missedCount} medicine${missedCount > 1 ? "s" : ""} pending today`}
-        </p>
+        <div className="mb-4">
+          <span className={`inline-block text-xs font-semibold px-3 py-1 rounded-full border ${
+            missedCount === 0 
+              ? "bg-[#EBF4F2] text-[#1F6F5C] border-[#1F6F5C]/30"
+              : "bg-[#FEF7ED] text-[#D98C2B] border-[#F4A340]/40"
+          }`}>
+            {missedCount === 0
+              ? "All medicines taken today ✓"
+              : `${missedCount} medicine${missedCount > 1 ? "s" : ""} pending today`}
+          </span>
+        </div>
       )}
 
       <form onSubmit={handleAdd} className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 mb-6">
@@ -99,7 +117,7 @@ function Medicines() {
           placeholder="Medicine name"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="border rounded px-3 py-2 flex-1 min-w-[150px]"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent flex-1 min-w-[150px]"
           required
         />
         <input
@@ -107,7 +125,7 @@ function Medicines() {
           placeholder="Dosage (e.g. 500mg)"
           value={dosage}
           onChange={(e) => setDosage(e.target.value)}
-          className="border rounded px-3 py-2 w-36"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-36"
           required
         />
         <input
@@ -115,7 +133,7 @@ function Medicines() {
           placeholder="Time (e.g. Morning)"
           value={time}
           onChange={(e) => setTime(e.target.value)}
-          className="border rounded px-3 py-2 w-36"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-36"
           required
         />
         <input
@@ -123,26 +141,28 @@ function Medicines() {
           placeholder="Days"
           value={days}
           onChange={(e) => setDays(e.target.value)}
-          className="border rounded px-3 py-2 w-20"
+          className="border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent w-20"
           min="1"
         />
         <button
           type="submit"
-          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+          className="bg-[#1F6F5C] hover:bg-[#164F41] text-white font-semibold px-5 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer"
         >
           Add
         </button>
       </form>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {medicines.length === 0 && (
-          <p className="text-gray-400 text-sm">No medicines added yet.</p>
+          <p className="text-[#6B7A76] text-sm py-4 text-center border border-dashed rounded-xl">No medicines added yet.</p>
         )}
         {medicines.map((m) => (
           <div
             key={m.id}
-            className={`flex justify-between items-center border rounded px-4 py-2 ${
-              m.takenToday ? "bg-green-50" : ""
+            className={`flex justify-between items-center border rounded-xl px-4 py-3 transition-all ${
+              m.takenToday 
+                ? "bg-[#EBF4F2]/50 border-[#1F6F5C]/30" 
+                : "bg-white border-gray-200/80 hover:border-[#1F6F5C]/30 shadow-2xs"
             }`}
           >
             <div className="flex items-center gap-3">
@@ -150,18 +170,20 @@ function Medicines() {
                 type="checkbox"
                 checked={m.takenToday}
                 onChange={() => handleToggle(m.id)}
-                className="w-4 h-4"
+                className="w-4 h-4 rounded text-[#1F6F5C] focus:ring-[#1F6F5C] accent-[#1F6F5C]"
               />
               <div>
-                <p className="font-medium">{m.name}</p>
-                <p className="text-xs text-gray-500">
+                <p className={`font-semibold text-sm text-[#14231F] ${m.takenToday ? "text-[#1F6F5C]" : ""}`}>
+                  {m.name}
+                </p>
+                <p className="text-xs text-[#6B7A76] mt-0.5">
                   {m.dosage} · {m.time} · {m.days} day{m.days > 1 ? "s" : ""} course
                 </p>
               </div>
             </div>
             <button
               onClick={() => handleDelete(m.id)}
-              className="text-sm bg-red-100 text-red-700 px-3 py-1 rounded hover:bg-red-200"
+              className="text-xs bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer"
             >
               Delete
             </button>
