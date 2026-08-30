@@ -6,7 +6,10 @@ import {
   MedicineIcon,
   TripIcon,
   AssistantIcon,
+  SunIcon,
+  MoonIcon,
 } from "../components/Icons";
+import { useTheme } from "../contexts/ThemeContext";
 
 const features = [
   {
@@ -48,8 +51,10 @@ const features = [
 ];
 
 function Landing() {
+  const { theme, toggleTheme } = useTheme();
+
   return (
-    <div className="min-h-screen bg-[#F5F7F6] text-[#14231F] font-sans">
+    <div className="min-h-screen bg-[#F5F7F6] dark:bg-gray-900 text-[#14231F] dark:text-gray-100 font-sans">
       {/* Nav */}
       <nav className="flex justify-between items-center px-6 py-5 max-w-6xl mx-auto">
         <Link to="/" className="flex items-center gap-2 text-2xl font-bold font-display text-[#1F6F5C]">
@@ -59,9 +64,16 @@ function Landing() {
           LifeOS
         </Link>
         <div className="flex items-center gap-3">
+          <button
+            onClick={toggleTheme}
+            className="p-2 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors text-[#6B7A76] dark:text-gray-400"
+            aria-label="Toggle Dark Mode"
+          >
+            {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+          </button>
           <Link
             to="/login"
-            className="px-4 py-2 text-[#14231F] hover:text-[#1F6F5C] font-semibold text-sm transition-colors"
+            className="px-4 py-2 text-[#14231F] dark:text-gray-200 hover:text-[#1F6F5C] dark:hover:text-[#2D9179] font-semibold text-sm transition-colors"
           >
             Login
           </Link>
@@ -79,10 +91,10 @@ function Landing() {
         <span className="inline-block px-3.5 py-1 bg-[#EBF4F2] text-[#1F6F5C] text-xs font-semibold tracking-wider uppercase rounded-full mb-6 border border-[#1F6F5C]/20 shadow-2xs">
           Your All-In-One Personal Operating System
         </span>
-        <h1 className="text-4xl sm:text-6xl font-bold font-display text-[#14231F] mb-6 leading-tight">
-          One dashboard for your <span className="text-[#1F6F5C]">entire life.</span>
+        <h1 className="text-4xl sm:text-6xl font-bold font-display text-[#14231F] dark:text-gray-100 mb-6 leading-tight">
+          One dashboard for your <span className="text-[#1F6F5C] dark:text-[#2D9179]">entire life.</span>
         </h1>
-        <p className="text-lg sm:text-xl text-[#6B7A76] mb-10 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-lg sm:text-xl text-[#6B7A76] dark:text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
           Reminders, expenses, groceries, medicines, and travel — all seamlessly unified,
           with an AI assistant tuned to your personal data.
         </p>
@@ -95,7 +107,7 @@ function Landing() {
           </Link>
           <Link
             to="/login"
-            className="w-full sm:w-auto px-8 py-3.5 bg-white border border-gray-200 hover:border-[#1F6F5C] text-[#14231F] rounded-xl font-semibold text-lg transition-all shadow-xs cursor-pointer"
+            className="w-full sm:w-auto px-8 py-3.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-[#1F6F5C] dark:hover:border-[#2D9179] text-[#14231F] dark:text-gray-100 rounded-xl font-semibold text-lg transition-all shadow-xs cursor-pointer"
           >
             Sign In
           </Link>
@@ -104,29 +116,29 @@ function Landing() {
 
       {/* Features grid */}
       <div className="max-w-6xl mx-auto px-6 pb-24">
-        <h2 className="text-2xl sm:text-3xl font-bold font-display text-center text-[#14231F] mb-12">
+        <h2 className="text-2xl sm:text-3xl font-bold font-display text-center text-[#14231F] dark:text-gray-100 mb-12">
           Everything you need to run your life smoothly
         </h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((f) => (
             <div
               key={f.title}
-              className="bg-white rounded-2xl p-6 shadow-xs border border-gray-200/80 hover:border-[#1F6F5C]/40 hover:shadow-md transition-all group cursor-default"
+              className="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-xs border border-gray-200/80 dark:border-gray-700 hover:border-[#1F6F5C]/40 dark:hover:border-[#2D9179]/60 hover:shadow-md transition-all group cursor-default"
             >
               <div
                 className={`w-12 h-12 rounded-xl ${f.accent} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-2xs`}
               >
                 <f.Icon className="w-6 h-6" />
               </div>
-              <h3 className="font-bold font-display text-xl mb-2 text-[#14231F]">{f.title}</h3>
-              <p className="text-[#6B7A76] text-sm leading-relaxed">{f.desc}</p>
+              <h3 className="font-bold font-display text-xl mb-2 text-[#14231F] dark:text-gray-100">{f.title}</h3>
+              <p className="text-[#6B7A76] dark:text-gray-400 text-sm leading-relaxed">{f.desc}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* Footer */}
-      <footer className="border-t border-gray-200/80 bg-white py-8 text-center text-sm text-[#6B7A76]">
+      <footer className="border-t border-gray-200/80 dark:border-gray-800 bg-white dark:bg-gray-900 py-8 text-center text-sm text-[#6B7A76] dark:text-gray-400">
         <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2 font-display font-bold text-[#1F6F5C]">
             <span className="bg-[#1F6F5C] text-[#F4A340] w-6 h-6 rounded flex items-center justify-center text-xs">L</span>

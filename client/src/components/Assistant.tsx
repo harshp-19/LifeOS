@@ -25,7 +25,7 @@ function parseInlineFormatting(text: string): React.ReactNode {
     if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
       const inner = part.slice(2, -2);
       return (
-        <strong key={i} className="font-bold text-[#14231F]">
+        <strong key={i} className="font-bold text-[#14231F] dark:text-gray-100">
           {parseSingleStar(inner)}
         </strong>
       );
@@ -40,7 +40,7 @@ function parseSingleStar(text: string): React.ReactNode {
   return parts.map((part, j) => {
     if (part.startsWith("*") && part.endsWith("*") && part.length >= 3 && !part.startsWith("**")) {
       return (
-        <strong key={j} className="font-semibold text-[#14231F]">
+        <strong key={j} className="font-semibold text-[#14231F] dark:text-gray-200">
           {part.slice(1, -1)}
         </strong>
       );
@@ -76,13 +76,13 @@ function renderFormattedContent(text: string): React.ReactNode {
       const body = parsedRows.slice(1);
 
       blocks.push(
-        <div key={`table-${blocks.length}`} className="my-2.5 overflow-x-auto border border-gray-200/90 rounded-xl shadow-2xs bg-white">
+        <div key={`table-${blocks.length}`} className="my-2.5 overflow-x-auto border border-gray-200/90 dark:border-gray-700 rounded-xl shadow-2xs bg-white dark:bg-gray-800">
           <table className="w-full text-left text-xs border-collapse min-w-[240px]">
             {header && (
-              <thead className="bg-[#EBF4F2] text-[#1F6F5C] font-semibold border-b border-gray-200">
+              <thead className="bg-[#EBF4F2] dark:bg-[#1F6F5C]/20 text-[#1F6F5C] dark:text-[#2D9179] font-semibold border-b border-gray-200 dark:border-gray-700">
                 <tr>
                   {header.map((h, i) => (
-                    <th key={i} className="px-3 py-2 border-r border-gray-200/70 last:border-r-0 font-bold">
+                    <th key={i} className="px-3 py-2 border-r border-gray-200/70 dark:border-gray-700 last:border-r-0 font-bold">
                       {parseInlineFormatting(h)}
                     </th>
                   ))}
@@ -91,9 +91,9 @@ function renderFormattedContent(text: string): React.ReactNode {
             )}
             <tbody>
               {body.map((row, rIdx) => (
-                <tr key={rIdx} className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50">
+                <tr key={rIdx} className="border-b border-gray-100 dark:border-gray-700 last:border-b-0 hover:bg-gray-50/50 dark:hover:bg-gray-700/50">
                   {row.map((cell, cIdx) => (
-                    <td key={cIdx} className="px-3 py-2 border-r border-gray-100 last:border-r-0 text-[#14231F]">
+                    <td key={cIdx} className="px-3 py-2 border-r border-gray-100 dark:border-gray-700 last:border-r-0 text-[#14231F] dark:text-gray-200">
                       {parseInlineFormatting(cell)}
                     </td>
                   ))}
@@ -123,7 +123,7 @@ function renderFormattedContent(text: string): React.ReactNode {
 
     // 1. Horizontal divider (--- or ***)
     if (isDividerLine(trimmed)) {
-      blocks.push(<hr key={`hr-${index}`} className="my-2 border-gray-200/80" />);
+      blocks.push(<hr key={`hr-${index}`} className="my-2 border-gray-200/80 dark:border-gray-700" />);
       return;
     }
 
@@ -131,7 +131,7 @@ function renderFormattedContent(text: string): React.ReactNode {
     if (trimmed.startsWith("#")) {
       const cleanHeader = trimmed.replace(/^#+\s*/, "");
       blocks.push(
-        <div key={`h-${index}`} className="font-bold font-display text-[#14231F] text-sm mt-3 mb-1.5 border-b border-gray-100 pb-1">
+        <div key={`h-${index}`} className="font-bold font-display text-[#14231F] dark:text-gray-100 text-sm mt-3 mb-1.5 border-b border-gray-100 dark:border-gray-700 pb-1">
           {parseInlineFormatting(cleanHeader)}
         </div>
       );
@@ -143,7 +143,7 @@ function renderFormattedContent(text: string): React.ReactNode {
       const cleanBullet = trimmed.replace(/^[-*•]\s+/, "");
       blocks.push(
         <div key={`bullet-${index}`} className="flex items-start gap-2 my-1 pl-1">
-          <span className="text-[#1F6F5C] font-bold text-xs mt-0.5">•</span>
+          <span className="text-[#1F6F5C] dark:text-[#2D9179] font-bold text-xs mt-0.5">•</span>
           <span className="flex-1 leading-snug">{parseInlineFormatting(cleanBullet)}</span>
         </div>
       );
@@ -157,7 +157,7 @@ function renderFormattedContent(text: string): React.ReactNode {
       const content = numMatch[2];
       blocks.push(
         <div key={`num-${index}`} className="flex items-start gap-2 my-1 pl-1">
-          <span className="font-bold text-[#1F6F5C] text-xs mt-0.5 min-w-[18px]">{num}</span>
+          <span className="font-bold text-[#1F6F5C] dark:text-[#2D9179] text-xs mt-0.5 min-w-[18px]">{num}</span>
           <span className="flex-1 leading-snug">{parseInlineFormatting(content)}</span>
         </div>
       );
@@ -254,13 +254,13 @@ function Assistant() {
   ];
 
   return (
-    <div className="bg-white rounded-2xl shadow-xs border border-gray-200/80 p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xs border border-gray-200/80 dark:border-gray-700 p-6">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shadow-2xs">
+          <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-2xs">
             <AssistantIcon className="w-4 h-4" />
           </div>
-          <h2 className="text-xl font-bold font-display text-[#14231F]">AI Assistant</h2>
+          <h2 className="text-xl font-bold font-display text-[#14231F] dark:text-gray-100">AI Assistant</h2>
         </div>
         <button
           onClick={handleClearHistory}
@@ -277,9 +277,9 @@ function Assistant() {
         </button>
       </div>
 
-      {error && <p className="text-red-500 text-sm mb-3 bg-red-50 p-3 rounded-xl border border-red-100">{error}</p>}
+      {error && <p className="text-red-500 text-sm mb-3 bg-red-50 dark:bg-red-900/20 p-3 rounded-xl border border-red-100 dark:border-red-900/50">{error}</p>}
 
-      <div ref={chatContainerRef} className="border border-gray-200/80 rounded-2xl h-80 overflow-y-auto p-4 mb-4 bg-[#F5F7F6]/60">
+      <div ref={chatContainerRef} className="border border-gray-200/80 dark:border-gray-700 rounded-2xl h-80 overflow-y-auto p-4 mb-4 bg-[#F5F7F6]/60 dark:bg-gray-900/50">
         {messages.map((m, i) => (
           <div
             key={i}
@@ -288,18 +288,18 @@ function Assistant() {
             <div
               className={`max-w-[85%] px-4 py-2.5 text-sm ${
                 m.role === "user"
-                  ? "bg-[#1F6F5C] text-white rounded-2xl rounded-tr-xs shadow-xs"
-                  : "bg-white border border-gray-200/80 text-[#14231F] rounded-2xl rounded-tl-xs shadow-2xs"
+                  ? "bg-[#1F6F5C] dark:bg-[#2D9179] text-white rounded-2xl rounded-tr-xs shadow-xs"
+                  : "bg-white dark:bg-gray-700 border border-gray-200/80 dark:border-gray-600 text-[#14231F] dark:text-gray-100 rounded-2xl rounded-tl-xs shadow-2xs"
               }`}
             >
               {m.role === "user" ? m.content : renderFormattedContent(m.content)}
               {m.link && (
-                <div className="mt-2 pt-2 border-t border-gray-100">
+                <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-600">
                   <a
                     href={m.link.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1F6F5C] hover:bg-[#164F41] text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1F6F5C] dark:bg-[#2D9179] hover:bg-[#164F41] dark:hover:bg-[#1F6F5C] text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
                   >
                     <span>Open {m.link.platform}</span>
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -313,7 +313,7 @@ function Assistant() {
         ))}
         {loading && (
           <div className="flex justify-start mb-3">
-            <div className="bg-white border border-gray-200/80 text-[#6B7A76] text-xs px-3 py-2 rounded-2xl rounded-tl-xs animate-pulse">
+            <div className="bg-white dark:bg-gray-700 border border-gray-200/80 dark:border-gray-600 text-[#6B7A76] dark:text-gray-300 text-xs px-3 py-2 rounded-2xl rounded-tl-xs animate-pulse">
               Thinking...
             </div>
           </div>
@@ -326,7 +326,7 @@ function Assistant() {
             <button
               key={s}
               onClick={() => setInput(s)}
-              className="text-xs bg-white hover:bg-[#FEF7ED] border border-gray-200/80 hover:border-[#F4A340]/40 px-3.5 py-1.5 rounded-full text-[#6B7A76] hover:text-[#D98C2B] font-medium transition-all cursor-pointer"
+              className="text-xs bg-white dark:bg-gray-700 hover:bg-[#FEF7ED] dark:hover:bg-gray-600 border border-gray-200/80 dark:border-gray-600 hover:border-[#F4A340]/40 dark:hover:border-gray-500 px-3.5 py-1.5 rounded-full text-[#6B7A76] dark:text-gray-300 hover:text-[#D98C2B] dark:hover:text-gray-200 font-medium transition-all cursor-pointer"
             >
               {s}
             </button>
@@ -340,7 +340,7 @@ function Assistant() {
           placeholder="Ask about your bills, expenses, groceries..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          className="border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent flex-1"
+          className="border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 text-[#14231F] dark:text-gray-100 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent flex-1"
         />
         <button
           type="submit"

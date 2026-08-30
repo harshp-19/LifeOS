@@ -21,7 +21,7 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[#F5F7F6]">
+    <div className="min-h-screen flex flex-col md:flex-row bg-[#F5F7F6] dark:bg-gray-900">
       {/* Left side: Hero branding panel */}
       <div className="md:w-1/2 bg-[#1F6F5C] text-white p-8 md:p-12 flex flex-col justify-between relative overflow-hidden">
         <div className="absolute -top-16 -left-16 w-64 h-64 bg-[#164F41] rounded-full filter blur-2xl opacity-60 pointer-events-none" />
@@ -55,11 +55,11 @@ function Register() {
 
       {/* Right side: Form card */}
       <div className="md:w-1/2 flex items-center justify-center p-6 md:p-12">
-        <div className="w-full max-w-md bg-white p-8 md:p-10 rounded-2xl shadow-xl border border-gray-100">
-          <h2 className="text-2xl md:text-3xl font-bold font-display text-[#14231F] mb-2">
+        <div className="w-full max-w-md bg-white dark:bg-gray-800 p-8 md:p-10 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-700">
+          <h2 className="text-2xl md:text-3xl font-bold font-display text-[#14231F] dark:text-gray-100 mb-2">
             Create Account
           </h2>
-          <p className="text-sm text-[#6B7A76] mb-6">
+          <p className="text-sm text-[#6B7A76] dark:text-gray-400 mb-6">
             Sign up to start organizing your life in one place.
           </p>
 
@@ -71,7 +71,7 @@ function Register() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-[#14231F] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#14231F] dark:text-gray-200 uppercase tracking-wider mb-1.5">
                 Full Name
               </label>
               <input
@@ -79,13 +79,13 @@ function Register() {
                 placeholder="Jane Doe"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent transition-all"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-[#14231F] dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent transition-all"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#14231F] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#14231F] dark:text-gray-200 uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
               <input
@@ -93,13 +93,13 @@ function Register() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent transition-all"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-[#14231F] dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent transition-all"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#14231F] uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-semibold text-[#14231F] dark:text-gray-200 uppercase tracking-wider mb-1.5">
                 Password
               </label>
               <input
@@ -107,7 +107,7 @@ function Register() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent transition-all"
+                className="w-full bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 text-[#14231F] dark:text-gray-100 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent transition-all"
                 required
               />
             </div>
@@ -120,9 +120,9 @@ function Register() {
             </button>
           </form>
 
-          <p className="text-sm text-center text-[#6B7A76] mt-6">
+          <p className="text-sm text-center text-[#6B7A76] dark:text-gray-400 mt-6">
             Already have an account?{" "}
-            <Link to="/login" className="text-[#1F6F5C] font-semibold hover:underline">
+            <Link to="/login" className="text-[#1F6F5C] dark:text-[#2D9179] font-semibold hover:underline">
               Log in
             </Link>
           </p>
