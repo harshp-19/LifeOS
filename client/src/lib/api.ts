@@ -323,5 +323,16 @@ export async function askAssistant(token: string, message: string) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Failed to get response");
-  return data.reply;
+  return data;
+}
+
+export async function parseReceipt(token: string, text: string) {
+  const res = await fetch(`${API_URL}/assistant/parse-receipt`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ text }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || "Failed to parse receipt");
+  return data.parsed;
 }

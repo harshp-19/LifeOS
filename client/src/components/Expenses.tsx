@@ -16,6 +16,7 @@ import {
   getBudgets,
   setBudget,
   deleteBudget,
+  parseReceipt,
 } from "../lib/api";
 
 interface Transaction {
@@ -70,6 +71,10 @@ function Expenses() {
   const [budgets, setBudgets] = useState<Budget[]>([]);
   const [budgetCategory, setBudgetCategory] = useState("food");
   const [budgetLimit, setBudgetLimit] = useState("");
+  
+  const [receiptText, setReceiptText] = useState("");
+  const [parsingReceipt, setParsingReceipt] = useState(false);
+  const [parsedReceipt, setParsedReceipt] = useState<any>(null);
 
   const token = localStorage.getItem("token") || "";
 
@@ -138,6 +143,45 @@ function Expenses() {
   const handleDeleteBudget = async (id: string) => {
     await deleteBudget(token, id);
     loadData();
+  };
+
+  const handleParseReceipt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!receiptText.trim()) return;
+    setError("");
+    setParsingReceipt(true);
+    setParsedReceipt(null);
+    try {
+      const parsed = await parseReceipt(token, receiptText);
+      setParsedReceipt(parsed);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setParsingReceipt(false);
+    }
+  };
+
+  const handleConfirmReceipt = async () => {
+    if (!parsedReceipt) return;
+    setError("");
+    try {
+      await createTransaction(token, {
+        type: parsedReceipt.type,
+        amount: parseFloat(parsedReceipt.amount),
+        category: parsedReceipt.category,
+        note: `${parsedReceipt.merchant}${parsedReceipt.note ? " - " + parsedReceipt.note : ""}`,
+      });
+      setReceiptText("");
+      setParsedReceipt(null);
+      loadData();
+    } catch (err: any) {
+      setError(err.message);
+    }
+  };
+
+  const handleDiscardReceipt = () => {
+    setParsedReceipt(null);
+    setReceiptText("");
   };
 
   if (loading) {
@@ -242,6 +286,68 @@ function Expenses() {
           </div>
         </div>
       )}
+
+      {/* Paste to log expense */}
+      <div className="mb-6 border-t border-gray-100 pt-6">
+        <h3 className="font-bold font-display text-[#14231F] mb-1">Paste a receipt or confirmation</h3>
+        <p className="text-xs text-[#6B7A76] mb-3">Paste an order confirmation, email, or SMS and we'll log it for you.</p>
+        
+        <form onSubmit={handleParseReceipt} className="flex flex-col gap-3 mb-4">
+          <textarea
+            value={receiptText}
+            onChange={(e) => setReceiptText(e.target.value)}
+            placeholder="Paste your receipt text here..."
+            className="border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#1F6F5C] focus:border-transparent min-h-[100px] resize-y"
+          />
+          <div className="flex justify-end">
+            <button
+              type="submit"
+              disabled={parsingReceipt || !receiptText.trim()}
+              className="bg-[#1F6F5C] hover:bg-[#164F41] text-white font-semibold px-5 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              {parsingReceipt ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Parsing...
+                </>
+              ) : (
+                "Parse"
+              )}
+            </button>
+          </div>
+        </form>
+
+        {parsedReceipt && (
+          <div className="border border-[#F4A340]/40 bg-[#FEF7ED] rounded-xl p-4 mb-4">
+            <h4 className="font-bold text-[#14231F] text-sm mb-3">Confirm Details</h4>
+            <div className="grid grid-cols-2 gap-y-2 gap-x-4 text-sm mb-4">
+              <div><span className="text-[#6B7A76] font-medium">Merchant:</span> <span className="font-bold text-[#14231F]">{parsedReceipt.merchant}</span></div>
+              <div><span className="text-[#6B7A76] font-medium">Amount:</span> <span className="font-bold text-[#14231F]">₹{parsedReceipt.amount}</span></div>
+              <div><span className="text-[#6B7A76] font-medium">Type:</span> <span className="font-bold text-[#14231F] capitalize">{parsedReceipt.type}</span></div>
+              <div><span className="text-[#6B7A76] font-medium">Category:</span> <span className="font-bold text-[#14231F] capitalize">{parsedReceipt.category}</span></div>
+              <div><span className="text-[#6B7A76] font-medium">Date:</span> <span className="font-bold text-[#14231F]">{parsedReceipt.date}</span></div>
+              {parsedReceipt.note && <div><span className="text-[#6B7A76] font-medium">Note:</span> <span className="font-bold text-[#14231F]">{parsedReceipt.note}</span></div>}
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={handleConfirmReceipt}
+                className="bg-[#F4A340] hover:bg-[#E09230] text-[#14231F] font-bold px-4 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer flex-1"
+              >
+                Confirm & Add
+              </button>
+              <button
+                onClick={handleDiscardReceipt}
+                className="bg-white hover:bg-gray-50 border border-gray-200 text-[#6B7A76] font-bold px-4 py-2 rounded-xl text-sm transition-all shadow-xs cursor-pointer flex-1"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
 
       {/* Budgets */}
       <div className="mb-6 border-t border-gray-100 pt-6">

@@ -5,6 +5,10 @@ import { AssistantIcon } from "./Icons";
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
+  link?: {
+    url: string;
+    platform: string;
+  };
 }
 
 const DEFAULT_GREETING: ChatMessage = {
@@ -221,8 +225,8 @@ function Assistant() {
     setLoading(true);
 
     try {
-      const reply = await askAssistant(token, userMessage);
-      setMessages((prev) => [...prev, { role: "assistant", content: reply }]);
+      const data = await askAssistant(token, userMessage);
+      setMessages((prev) => [...prev, { role: "assistant", content: data.reply, link: data.link }]);
       window.dispatchEvent(new CustomEvent("lifeos:data-updated"));
     } catch (err: any) {
       setError(err.message);
@@ -289,6 +293,21 @@ function Assistant() {
               }`}
             >
               {m.role === "user" ? m.content : renderFormattedContent(m.content)}
+              {m.link && (
+                <div className="mt-2 pt-2 border-t border-gray-100">
+                  <a
+                    href={m.link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1F6F5C] hover:bg-[#164F41] text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
+                  >
+                    <span>Open {m.link.platform}</span>
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
+                </div>
+              )}
             </div>
           </div>
         ))}

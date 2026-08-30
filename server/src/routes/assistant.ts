@@ -8,6 +8,53 @@ router.use(requireAuth);
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
+const PLATFORM_URLS: Record<string, string | null> = {
+  bookmyshow: "https://in.bookmyshow.com/explore/movies",
+  makemytrip: "https://www.makemytrip.com/",
+  irctc: "https://www.irctc.co.in/",
+  zomato: "https://www.zomato.com/",
+  blinkit: "https://blinkit.com/",
+  amazon: "https://www.amazon.in/",
+  flipkart: "https://www.flipkart.com/",
+  swiggy: "https://www.swiggy.com/",
+  ola: "https://www.olacabs.com/",
+  uber: "https://www.uber.com/in/en/",
+  other: null,
+};
+
+function buildPlatformUrl(platform: string, query?: string): string {
+  const cleanQuery = query ? query.trim() : "";
+  const baseUrl = PLATFORM_URLS[platform];
+
+  if (!baseUrl || platform === "other") {
+    return cleanQuery
+      ? `https://www.google.com/search?q=${encodeURIComponent(cleanQuery)}`
+      : "https://www.google.com";
+  }
+
+  if (!cleanQuery) {
+    return baseUrl;
+  }
+
+  const q = encodeURIComponent(cleanQuery);
+  switch (platform) {
+    case "amazon":
+      return `https://www.amazon.in/s?k=${q}`;
+    case "flipkart":
+      return `https://www.flipkart.com/search?q=${q}`;
+    case "blinkit":
+      return `https://blinkit.com/s/?q=${q}`;
+    case "zomato":
+      return `https://www.zomato.com/search?q=${q}`;
+    case "swiggy":
+      return `https://www.swiggy.com/search?q=${q}`;
+    case "bookmyshow":
+      return `https://in.bookmyshow.com/explore/movies`;
+    default:
+      return baseUrl;
+  }
+}
+
 const tools: Groq.Chat.Completions.ChatCompletionTool[] = [
   {
     type: "function",
@@ -97,6 +144,22 @@ const tools: Groq.Chat.Completions.ChatCompletionTool[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "suggest_link",
+      description: "Suggest an external website link when the user wants to book, buy, or check something that requires live/real-time information not available in this app (movies, flights, trains, hotels, restaurants, online shopping, food delivery, etc.).",
+      parameters: {
+        type: "object",
+        properties: {
+          platform: { type: "string", description: "The platform name, one of: bookmyshow, makemytrip, irctc, zomato, blinkit, amazon, flipkart, swiggy, ola, uber, other" },
+          query: { type: "string", description: "A short search term or context for what the user wants (e.g. movie name, product name, destination, restaurant type). Can be empty if not applicable." },
+          reason: { type: "string", description: "One short sentence explaining why you're suggesting this link (e.g. 'to check live showtimes')" },
+        },
+        required: ["platform", "reason"],
+      },
+    },
+  },
 ];
 
 router.get("/", async (req: AuthRequest, res) => {
@@ -159,6 +222,7 @@ You are LifeOS's AI assistant. Answer the user's question using ONLY the data be
 Be concise, friendly, and helpful. Use ₹ for currency. Today's date is ${new Date().toDateString()}.
 Answer ONLY the user's current question. Do not repeat, summarize, or recap earlier answers in this conversation unless the user explicitly asks you to.
 You can create reminders, expenses/income transactions, grocery items, medicines, and trips directly when asked by invoking your available tools.
+When the user asks about something requiring live/real-time information you don't have access to (movie showtimes, flight/train prices, restaurant availability, product prices, ride booking, etc.), use the suggest_link tool to point them to the right platform instead of just saying you don't have the information.
 Format response cleanly using plain text, numbered steps, or bullet points. Avoid raw markdown symbols like ### or ---.
 
 REMINDERS (not done):
@@ -183,38 +247,17 @@ ${trips.map(t => `- ${t.destination} | ${t.startDate.toDateString()} to ${t.endD
       { role: "user", content: message },
     ];
 
-    const modelsToTry = [
-      process.env.GROQ_MODEL,
-      "openai/gpt-oss-120b",
-      "openai/gpt-oss-20b",
-      "qwen/qwen3.6-27b",
-    ].filter(Boolean) as string[];
-
-    let completion: any = null;
-    let lastError: any = null;
-
-    for (const model of modelsToTry) {
-      try {
-        completion = await groq.chat.completions.create({
-          model,
-          messages,
-          tools,
-          tool_choice: "auto",
-          temperature: 0.5,
-          max_tokens: 500,
-        });
-        if (completion?.choices[0]?.message) break;
-      } catch (e) {
-        lastError = e;
-      }
-    }
-
-    if (!completion) {
-      throw lastError || new Error("No available Groq model responded");
-    }
+    let completion = await groq.chat.completions.create({
+      model: "openai/gpt-oss-120b",
+      messages,
+      tools,
+      tool_choice: "auto",
+      temperature: 0.5,
+      max_tokens: 500,
+    });
 
     const responseMessage = completion.choices[0]?.message;
-    console.log("DEBUG - tool_calls:", JSON.stringify(responseMessage?.tool_calls));
+    let suggestedLink: { url: string; platform: string } | undefined;
 
     if (responseMessage?.tool_calls && responseMessage.tool_calls.length > 0) {
       messages.push(responseMessage);
@@ -323,6 +366,16 @@ ${trips.map(t => `- ${t.destination} | ${t.startDate.toDateString()} to ${t.endD
               result = { success: true, trip };
               break;
             }
+            case "suggest_link": {
+              const { platform, query, reason } = toolArgs;
+              if (!platform || !reason) {
+                throw new Error("platform and reason are required for suggest_link");
+              }
+              const url = buildPlatformUrl(platform, query);
+              result = { success: true, platform, url, reason };
+              suggestedLink = { url, platform };
+              break;
+            }
             default:
               throw new Error(`Unknown tool: ${toolName}`);
           }
@@ -338,23 +391,13 @@ ${trips.map(t => `- ${t.destination} | ${t.startDate.toDateString()} to ${t.endD
         });
       }
 
-      let secondCompletion: any = null;
-      for (const model of modelsToTry) {
-        try {
-          secondCompletion = await groq.chat.completions.create({
-            model,
-            messages,
-            temperature: 0.5,
-            max_tokens: 500,
-          });
-          if (secondCompletion?.choices[0]?.message?.content) {
-            completion = secondCompletion;
-            break;
-          }
-        } catch (e) {
-          lastError = e;
-        }
-      }
+      const secondCompletion = await groq.chat.completions.create({
+        model: "openai/gpt-oss-120b",
+        messages,
+        temperature: 0.5,
+        max_tokens: 500,
+      });
+      completion = secondCompletion;
     }
 
     const reply = completion?.choices[0]?.message?.content || "Sorry, I couldn't generate a response.";
@@ -367,10 +410,58 @@ ${trips.map(t => `- ${t.destination} | ${t.startDate.toDateString()} to ${t.endD
       ],
     });
 
-    res.json({ reply });
+    if (suggestedLink) {
+      res.json({ reply, link: suggestedLink });
+    } else {
+      res.json({ reply });
+    }
   } catch (err) {
     console.error("AI Assistant Error:", err);
     res.status(500).json({ error: "Something went wrong with the AI assistant" });
+  }
+});
+router.post("/parse-receipt", async (req: AuthRequest, res) => {
+  try {
+    const { text } = req.body;
+    if (!text) {
+      return res.status(400).json({ error: "Text is required" });
+    }
+
+    const systemPrompt = `You are a receipt extraction assistant. Extract transaction details from the pasted text and respond ONLY with valid JSON in this exact shape (no markdown, no explanation):
+{ "merchant": string, "amount": number, "type": "income" | "expense", "category": string, "note": string, "date": string (YYYY-MM-DD, use today's date if not found), "confidence": "high" | "medium" | "low" }
+Category should be inferred sensibly from context (food, transport, shopping, entertainment, travel, utilities, salary, freelance, other).
+If the pasted text doesn't look like a purchase/payment confirmation at all, respond with { "error": "This doesn't look like a receipt or payment confirmation." } instead.
+Today's date is ${new Date().toISOString().split('T')[0]}.`;
+
+    const completion = await groq.chat.completions.create({
+      model: "openai/gpt-oss-120b",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: text }
+      ],
+      temperature: 0.1,
+      max_tokens: 500,
+    });
+
+    let content = completion.choices[0]?.message?.content || "";
+    // Strip markdown code fences if present
+    content = content.replace(/^```json\s*/, "").replace(/^```\s*/, "").replace(/\s*```$/, "");
+    
+    let parsed: any;
+    try {
+      parsed = JSON.parse(content);
+    } catch (e) {
+      return res.status(422).json({ error: "Failed to parse receipt data." });
+    }
+
+    if (parsed.error) {
+      return res.status(422).json({ error: parsed.error });
+    }
+
+    return res.json({ parsed });
+  } catch (err) {
+    console.error("Parse receipt error:", err);
+    res.status(500).json({ error: "Something went wrong while parsing the receipt." });
   }
 });
 
