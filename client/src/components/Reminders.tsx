@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Spinner from "./Spinner";
 import { ReminderIcon } from "./Icons";
 import {
@@ -32,7 +32,7 @@ function Reminders() {
 
   const token = localStorage.getItem("token") || "";
 
-  const loadReminders = async () => {
+  const loadReminders = useCallback(async () => {
     try {
       const data = await getReminders(token);
       setReminders(data);
@@ -41,17 +41,17 @@ function Reminders() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     loadReminders();
-  }, []);
+  }, [loadReminders]);
 
   useEffect(() => {
     const handler = () => loadReminders();
     window.addEventListener("lifeos:data-updated", handler);
     return () => window.removeEventListener("lifeos:data-updated", handler);
-  }, []);
+  }, [loadReminders]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();

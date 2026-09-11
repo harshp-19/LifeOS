@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Spinner from "./Spinner";
 import { GroceryIcon } from "./Icons";
 import {
@@ -26,7 +26,7 @@ function Groceries() {
 
   const token = localStorage.getItem("token") || "";
 
-  const loadItems = async () => {
+  const loadItems = useCallback(async () => {
     try {
       const data = await getGroceries(token);
       setItems(data);
@@ -35,17 +35,17 @@ function Groceries() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     loadItems();
-  }, []);
+  }, [loadItems]);
 
   useEffect(() => {
     const handler = () => loadItems();
     window.addEventListener("lifeos:data-updated", handler);
     return () => window.removeEventListener("lifeos:data-updated", handler);
-  }, []);
+  }, [loadItems]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();

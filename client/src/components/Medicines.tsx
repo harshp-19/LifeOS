@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Spinner from "./Spinner";
 import { MedicineIcon } from "./Icons";
 import {
@@ -29,7 +29,7 @@ function Medicines() {
 
   const token = localStorage.getItem("token") || "";
 
-  const loadMedicines = async () => {
+  const loadMedicines = useCallback(async () => {
     try {
       const data = await getMedicines(token);
       setMedicines(data);
@@ -38,17 +38,17 @@ function Medicines() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     loadMedicines();
-  }, []);
+  }, [loadMedicines]);
 
   useEffect(() => {
     const handler = () => loadMedicines();
     window.addEventListener("lifeos:data-updated", handler);
     return () => window.removeEventListener("lifeos:data-updated", handler);
-  }, []);
+  }, [loadMedicines]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();

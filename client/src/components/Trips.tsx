@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Spinner from "./Spinner";
 import { TripIcon } from "./Icons";
 import {
@@ -39,7 +39,7 @@ function Trips() {
 
   const token = localStorage.getItem("token") || "";
 
-  const loadTrips = async () => {
+  const loadTrips = useCallback(async () => {
     try {
       const data = await getTrips(token);
       setTrips(data);
@@ -48,17 +48,17 @@ function Trips() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     loadTrips();
-  }, []);
+  }, [loadTrips]);
 
   useEffect(() => {
     const handler = () => loadTrips();
     window.addEventListener("lifeos:data-updated", handler);
     return () => window.removeEventListener("lifeos:data-updated", handler);
-  }, []);
+  }, [loadTrips]);
 
   const handleAddTrip = async (e: React.FormEvent) => {
     e.preventDefault();

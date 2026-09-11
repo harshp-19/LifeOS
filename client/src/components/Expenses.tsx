@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import {
   PieChart,
   Pie,
@@ -80,7 +80,7 @@ function Expenses() {
   const token = localStorage.getItem("token") || "";
   const { theme } = useTheme();
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [txns, sum, budgetList] = await Promise.all([
         getTransactions(token),
@@ -95,17 +95,17 @@ function Expenses() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [loadData]);
 
   useEffect(() => {
     const handler = () => loadData();
     window.addEventListener("lifeos:data-updated", handler);
     return () => window.removeEventListener("lifeos:data-updated", handler);
-  }, []);
+  }, [loadData]);
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -172,6 +172,7 @@ function Expenses() {
         amount: parseFloat(parsedReceipt.amount),
         category: parsedReceipt.category,
         note: `${parsedReceipt.merchant}${parsedReceipt.note ? " - " + parsedReceipt.note : ""}`,
+        date: parsedReceipt.date,
       });
       setReceiptText("");
       setParsedReceipt(null);
